@@ -1,0 +1,124 @@
+package com.shop.system_shop.service;
+
+import com.shop.system_shop.dto.ItemVendaDTO;
+import com.shop.system_shop.dto.VendaDTO;
+import com.shop.system_shop.exception.EstoqueInsuficienteException;
+import com.shop.system_shop.exception.VendaNaoEncontradaException;
+import com.shop.system_shop.model.ItemVenda;
+import com.shop.system_shop.model.Produto;
+import com.shop.system_shop.model.Venda;
+import com.shop.system_shop.repository.*;
+import com.shop.system_shop.model.Cliente;
+
+import jakarta.transaction.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class VendaService {
+    
+    private final ProdutoRepository produtoRepository;
+    private final VendaRepository vendaRepository;
+    private final ItemVendaRepository itemVendaRepository;
+    private final ClienteRepository clienteRepository;
+
+
+    public VendaService(
+            ProdutoRepository produtoRepository,
+            VendaRepository vendaRepository,
+            ItemVendaRepository itemVendaRepository,
+            ClienteRepository clienteRepository
+    ){
+        this.produtoRepository = produtoRepository;
+        this.vendaRepository = vendaRepository;
+        this.itemVendaRepository = itemVendaRepository;
+        this.clienteRepository = clienteRepository;
+    }
+
+
+    public List<Venda> listarVendas(){
+        return vendaRepository.findAll();
+    }
+
+    public Venda buscarVendaPorId(Long id){
+        return vendaRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Venda não encontrada"));
+    }
+
+
+   @Transactional
+   public Venda criarVenda(VendaDTO dto){
+
+    Venda venda = new Venda();
+    venda.setData(LocalDateTime.now());
+
+    Cliente cliente = clienteRepository.findById(dto.getClienteId())
+            .orElseThrow(()-> new RuntimeException("Cliente não encontrado"));
+
+    venda.setCliente(cliente);
+
+    venda.setTotalVenda(BigDecimal.ZERO);
+
+    venda = vendaRepository.save(venda);
+
+    BigDecimal total = BigDecimal.ZERO;
+
+    for(ItemVendaDTO itemDTO : dto.getItens()){
+
+        Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
+                .orElseThrow(() ->new RuntimeException("Produto não encontrado") );
+
+        if(produto.getEstoque() < itemDTO.getQuantidade()){
+            throw new EstoqueInsuficienteException();
+        }
+
+        BigDecimal subtotal = produto.getPreco()
+                .multiply(BigDecimal.valueOf(itemDTO.getQuantidade()));
+
+        total = total.add(subtotal);
+
+        produto.setEstoque(produto.getEstoque() - itemDTO.getQuantidade());
+        produtoRepository.save(produto);
+
+        ItemVenda item = new ItemVenda();
+        item.setVenda(venda);
+        item.setProduto(produto);
+        item.setQuantidade(itemDTO.getQuantidade());
+        item.setPreco_unitario(itemDTO.getPreco_unitario());
+
+        itemVendaRepository.save(item);
+    }
+
+    venda.setTotalVenda(total);
+
+    return vendaRepository.save(venda);
+    }
+
+    public void cancelarVenda(Long id) {
+             Venda venda = vendaRepository.findById(id)
+            .orElseThrow(() -> new VendaNaoEncontradaException(id));
+
+    List<ItemVenda> itens = itemVendaRepository.findByVendaId(id);
+
+    for(ItemVenda item : itens){
+
+        Produto produto = item.getProduto();
+
+        produto.setEstoque(
+                produto.getEstoque() + item.getQuantidade()
+        );
+
+        produtoRepository.save(produto);
+    }
+
+    itemVendaRepository.deleteAll(itens);
+    vendaRepository.delete(venda);
+    }
+
+
+
+}
