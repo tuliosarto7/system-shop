@@ -6,7 +6,15 @@ public class ClienteDTO {
     private String telefone;
     private String email;
     private String data_cadastro;
+    private String data_nasc;
 
+    public String getData_nasc(){
+        return data_nasc;
+    }
+
+    public String setData_nasc(String data_nasc){
+        this.data_nasc = data_nasc;
+    }
 
     public String getNome() {
         return nome;
