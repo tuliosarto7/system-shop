@@ -2,6 +2,8 @@ package com.shop.system_shop.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 import jakarta.persistence.*;
@@ -31,6 +33,13 @@ public class Venda {
 
     public Long getId() {
         return id;
+    }
+
+    @OneToMany(mappedBy = "venda")
+    private List<ItemVenda> itens = new ArrayList<>();
+
+    public List<ItemVenda> getItens() {
+        return itens;
     }
 
 

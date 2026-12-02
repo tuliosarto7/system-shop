@@ -19,6 +19,39 @@ public class Produto {
 
     private Integer estoque;
 
+    @Enumerated(EnumType.STRING)
+    private OrigemProduto origem;
+
+    @ManyToOne
+    @JoinColumn(name = "consignante_id")
+    private Cliente consignante;
+
+    private BigDecimal valorRepasse;
+
+    public OrigemProduto getOrigem() {
+        return origem == null ? OrigemProduto.PROPRIA : origem;
+    }
+
+    public void setOrigem(OrigemProduto origem) {
+        this.origem = origem;
+    }
+
+    public Cliente getConsignante() {
+        return consignante;
+    }
+
+    public void setConsignante(Cliente consignante) {
+        this.consignante = consignante;
+    }
+
+    public BigDecimal getValorRepasse() {
+        return valorRepasse;
+    }
+
+    public void setValorRepasse(BigDecimal valorRepasse) {
+        this.valorRepasse = valorRepasse;
+    }
+
 
     public Integer getEstoque() {
         return estoque;

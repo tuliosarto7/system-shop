@@ -2,12 +2,41 @@ package com.shop.system_shop.dto;
 
 import java.math.BigDecimal;
 
+import com.shop.system_shop.model.OrigemProduto;
+
 public class ProdutoDTO {
 
     private String nome;
     private String descricao;
     private BigDecimal preco;
     private Integer estoque;
+    private OrigemProduto origem;
+    private Long consignanteId;
+    private BigDecimal valorRepasse;
+
+    public OrigemProduto getOrigem() {
+        return origem;
+    }
+
+    public void setOrigem(OrigemProduto origem) {
+        this.origem = origem;
+    }
+
+    public Long getConsignanteId() {
+        return consignanteId;
+    }
+
+    public void setConsignanteId(Long consignanteId) {
+        this.consignanteId = consignanteId;
+    }
+
+    public BigDecimal getValorRepasse() {
+        return valorRepasse;
+    }
+
+    public void setValorRepasse(BigDecimal valorRepasse) {
+        this.valorRepasse = valorRepasse;
+    }
 
     public Integer getEstoque() {
         return estoque;

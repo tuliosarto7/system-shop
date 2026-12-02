@@ -5,9 +5,14 @@ import com.shop.system_shop.dto.VendaDTO;
 import com.shop.system_shop.exception.ClienteNaoEncontradoException;
 import com.shop.system_shop.exception.EstoqueInsuficienteException;
 import com.shop.system_shop.exception.ProdutoNaoEncontradoException;
+import com.shop.system_shop.exception.RegraDeNegocioException;
+import com.shop.system_shop.exception.VendaComRepassePagoException;
 import com.shop.system_shop.exception.VendaNaoEncontradaException;
 import com.shop.system_shop.model.ItemVenda;
+import com.shop.system_shop.model.OrigemProduto;
 import com.shop.system_shop.model.Produto;
+import com.shop.system_shop.model.Repasse;
+import com.shop.system_shop.model.StatusRepasse;
 import com.shop.system_shop.model.Venda;
 import com.shop.system_shop.repository.*;
 import com.shop.system_shop.model.Cliente;
@@ -28,18 +33,21 @@ public class VendaService {
     private final VendaRepository vendaRepository;
     private final ItemVendaRepository itemVendaRepository;
     private final ClienteRepository clienteRepository;
+    private final RepasseRepository repasseRepository;
 
 
     public VendaService(
             ProdutoRepository produtoRepository,
             VendaRepository vendaRepository,
             ItemVendaRepository itemVendaRepository,
-            ClienteRepository clienteRepository
+            ClienteRepository clienteRepository,
+            RepasseRepository repasseRepository
     ){
         this.produtoRepository = produtoRepository;
         this.vendaRepository = vendaRepository;
         this.itemVendaRepository = itemVendaRepository;
         this.clienteRepository = clienteRepository;
+        this.repasseRepository = repasseRepository;
     }
 
 
@@ -75,6 +83,12 @@ public class VendaService {
         Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
                 .orElseThrow(() ->new ProdutoNaoEncontradoException(itemDTO.getProdutoId()) );
 
+        boolean consignado = produto.getOrigem() == OrigemProduto.CONSIGNADA;
+
+        if(consignado && itemDTO.getQuantidade() != 1){
+            throw new RegraDeNegocioException("Produto consignado só pode ser vendido com quantidade 1");
+        }
+
         if(produto.getEstoque() < itemDTO.getQuantidade()){
             throw new EstoqueInsuficienteException();
         }
@@ -94,6 +108,17 @@ public class VendaService {
         item.setPreco_unitario(itemDTO.getPreco_unitario());
 
         itemVendaRepository.save(item);
+        venda.getItens().add(item);
+
+        if(consignado){
+            Repasse repasse = new Repasse();
+            repasse.setConsignante(produto.getConsignante());
+            repasse.setItemVenda(item);
+            repasse.setValor(produto.getValorRepasse());
+            repasse.setStatus(StatusRepasse.PENDENTE);
+
+            repasseRepository.save(repasse);
+        }
     }
 
     venda.setTotalVenda(total);
@@ -101,9 +126,18 @@ public class VendaService {
     return vendaRepository.save(venda);
     }
 
+    @Transactional
     public void cancelarVenda(Long id) {
              Venda venda = vendaRepository.findById(id)
             .orElseThrow(() -> new VendaNaoEncontradaException(id));
+
+    List<Repasse> repasses = repasseRepository.findByItemVendaVendaId(id);
+
+    if(repasses.stream().anyMatch(repasse -> repasse.getStatus() == StatusRepasse.PAGO)){
+        throw new VendaComRepassePagoException();
+    }
+
+    repasseRepository.deleteAll(repasses);
 
     List<ItemVenda> itens = itemVendaRepository.findByVendaId(id);
 

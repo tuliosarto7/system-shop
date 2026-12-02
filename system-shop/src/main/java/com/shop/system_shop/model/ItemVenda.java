@@ -2,6 +2,8 @@ package com.shop.system_shop.model;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -38,6 +40,7 @@ public class ItemVenda {
         this.produto = produto;
     }
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "venda_id")
     private Venda venda;

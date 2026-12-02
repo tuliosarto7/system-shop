@@ -57,6 +57,25 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
+    private ResponseEntity<ApiError> responder(HttpStatus status, String mensagem){
+        return new ResponseEntity<>(new ApiError(status.value(), mensagem), status);
+    }
+
+    @ExceptionHandler(RepasseNaoEncontradoException.class)
+    public ResponseEntity<ApiError> handleRepasseNaoEncontrado(RepasseNaoEncontradoException ex){
+        return responder(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ResponseEntity<ApiError> handleRegraDeNegocio(RegraDeNegocioException ex){
+        return responder(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(VendaComRepassePagoException.class)
+    public ResponseEntity<ApiError> handleVendaComRepassePago(VendaComRepassePagoException ex){
+        return responder(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleViolacaoIntegridade(
             DataIntegrityViolationException ex){
