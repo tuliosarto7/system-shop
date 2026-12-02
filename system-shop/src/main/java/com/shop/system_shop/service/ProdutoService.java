@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProdutoService {
 
+    private static final int ESTOQUE_MAXIMO = 10_000;
+
     private final ProdutoRepository produtoRepository;
     private final ClienteService clienteService;
 
@@ -45,12 +47,27 @@ public class ProdutoService {
 
         Produto produto = new Produto();
         aplicarDados(produto, dto);
-        produto.setEstoque(produto.getOrigem() == OrigemProduto.CONSIGNADA ? 1 : dto.getEstoque());
+
+        boolean consignado = produto.getOrigem() == OrigemProduto.CONSIGNADA;
+
+        if (!consignado && (dto.getEstoque() == null || dto.getEstoque() < 0 || dto.getEstoque() > ESTOQUE_MAXIMO)) {
+            throw new RegraDeNegocioException("Informe um estoque inicial entre zero e " + ESTOQUE_MAXIMO);
+        }
+
+        produto.setEstoque(consignado ? 1 : dto.getEstoque());
 
         return produtoRepository.save(produto);
     }
 
     private void aplicarDados(Produto produto, ProdutoDTO dto) {
+        if (dto.getNome() == null || dto.getNome().isBlank()) {
+            throw new RegraDeNegocioException("Informe o nome do produto");
+        }
+
+        if (dto.getPreco() == null || dto.getPreco().signum() < 0) {
+            throw new RegraDeNegocioException("Informe um preço maior ou igual a zero");
+        }
+
         produto.setNome(dto.getNome());
         produto.setDescricao(dto.getDescricao());
         produto.setPreco(dto.getPreco());
@@ -78,7 +95,7 @@ public class ProdutoService {
             throw new RegraDeNegocioException("Informe um valor de repasse maior que zero");
         }
 
-        if (dto.getPreco() == null || dto.getValorRepasse().compareTo(dto.getPreco()) > 0) {
+        if (dto.getValorRepasse().compareTo(dto.getPreco()) > 0) {
             throw new RegraDeNegocioException("O valor de repasse não pode ser maior que o preço de venda");
         }
 
@@ -107,6 +124,10 @@ public class ProdutoService {
 
     if (produto.getOrigem() == OrigemProduto.CONSIGNADA) {
         throw new RegraDeNegocioException("Produto consignado tem estoque único");
+    }
+
+    if (quantidade == null || quantidade <= 0 || quantidade > ESTOQUE_MAXIMO) {
+        throw new RegraDeNegocioException("A entrada de estoque deve ficar entre 1 e " + ESTOQUE_MAXIMO);
     }
 
     produto.setEstoque(

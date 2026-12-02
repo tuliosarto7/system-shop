@@ -53,6 +53,10 @@ public class CreditoService {
             throw new RegraDeNegocioException("O valor do crédito deve ser maior que zero");
         }
 
+        if (dto.clienteId() == null) {
+            throw new RegraDeNegocioException("Informe o cliente da troca");
+        }
+
         Cliente cliente = clienteRepository.findById(dto.clienteId())
                 .orElseThrow(() -> new ClienteNaoEncontradoException(dto.clienteId()));
 

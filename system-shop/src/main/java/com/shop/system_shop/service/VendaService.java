@@ -67,6 +67,20 @@ public class VendaService {
    @Transactional
    public Venda criarVenda(VendaDTO dto){
 
+    if(dto.getClienteId() == null){
+        throw new RegraDeNegocioException("Informe o cliente da venda");
+    }
+
+    if(dto.getItens() == null || dto.getItens().isEmpty()){
+        throw new RegraDeNegocioException("A venda precisa de pelo menos um item");
+    }
+
+    for(ItemVendaDTO itemDTO : dto.getItens()){
+        if(itemDTO.getProdutoId() == null || itemDTO.getQuantidade() == null || itemDTO.getQuantidade() <= 0){
+            throw new RegraDeNegocioException("Cada item precisa de um produto e de quantidade maior que zero");
+        }
+    }
+
     Venda venda = new Venda();
     venda.setData(LocalDateTime.now());
 
@@ -108,7 +122,7 @@ public class VendaService {
         item.setVenda(venda);
         item.setProduto(produto);
         item.setQuantidade(itemDTO.getQuantidade());
-        item.setPreco_unitario(itemDTO.getPreco_unitario());
+        item.setPreco_unitario(produto.getPreco());
 
         itemVendaRepository.save(item);
         venda.getItens().add(item);

@@ -21,7 +21,6 @@ final class VendaDeTeste {
         ItemVendaDTO item = new ItemVendaDTO();
         item.setProdutoId(produto.getId());
         item.setQuantidade(1);
-        item.setPreco_unitario(produto.getPreco());
 
         VendaDTO dto = new VendaDTO();
         ReflectionTestUtils.setField(dto, "clienteId", cliente.getId());

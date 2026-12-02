@@ -2,6 +2,7 @@ package com.shop.system_shop.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,6 +60,11 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ApiError> responder(HttpStatus status, String mensagem){
         return new ResponseEntity<>(new ApiError(status.value(), mensagem), status);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleAlteracaoSimultanea(ObjectOptimisticLockingFailureException ex){
+        return responder(HttpStatus.CONFLICT, "Outra operação alterou este produto ao mesmo tempo. Confira o estoque e tente de novo.");
     }
 
     @ExceptionHandler(CreditoNaoEncontradoException.class)

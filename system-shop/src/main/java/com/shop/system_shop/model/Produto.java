@@ -28,6 +28,10 @@ public class Produto {
 
     private BigDecimal valorRepasse;
 
+    @Version
+    @Column(nullable = false)
+    private long versao;
+
     private String tamanho;
 
     private String marca;

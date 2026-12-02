@@ -3,7 +3,9 @@ package com.shop.system_shop.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.time.Duration;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -12,21 +14,23 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
-    private final String secret;
+    private static final Duration VALIDADE = Duration.ofHours(12);
+
+    private final Key chave;
 
     public JwtService(@Value("${jwt.secret}") String secret) {
-        this.secret = secret;
+        this.chave = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     private Key getSignKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+        return chave;
     }
 
     public String generateToken(String username) {
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
+                .setExpiration(new Date(System.currentTimeMillis() + VALIDADE.toMillis()))
                 .signWith(getSignKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

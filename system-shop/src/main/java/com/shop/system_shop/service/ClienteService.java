@@ -3,6 +3,7 @@ import org.springframework.stereotype.Service;
 
 import com.shop.system_shop.dto.ClienteDTO;
 import com.shop.system_shop.exception.ClienteNaoEncontradoException;
+import com.shop.system_shop.exception.RegraDeNegocioException;
 import com.shop.system_shop.model.Cliente;
 import com.shop.system_shop.repository.ClienteRepository;
 
@@ -29,6 +30,8 @@ public class ClienteService {
 
     public Cliente CriarCliente(ClienteDTO dto) {
 
+        exigirNome(dto);
+
         Cliente cliente = new Cliente();
         cliente.setNome(dto.getNome());
         cliente.setEmail(dto.getEmail());
@@ -38,12 +41,20 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
+    private void exigirNome(ClienteDTO dto) {
+        if (dto.getNome() == null || dto.getNome().isBlank()) {
+            throw new RegraDeNegocioException("Informe o nome do cliente");
+        }
+    }
+
     public void deleteCliente(Long id) {
         clienteRepository.deleteById(id);
     }
 
     public Cliente atualizarCliente(Long id, ClienteDTO dto) {
         
+        exigirNome(dto);
+
         Cliente cliente = buscarPorId(id);
 
         cliente.setNome(dto.getNome());
