@@ -2,6 +2,8 @@ package com.shop.system_shop.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 import jakarta.persistence.*;
@@ -29,8 +31,15 @@ public class Venda {
         this.cliente = cliente;
     }
 
-    public Long getId(Long id) {
+    public Long getId() {
         return id;
+    }
+
+    @OneToMany(mappedBy = "venda")
+    private List<ItemVenda> itens = new ArrayList<>();
+
+    public List<ItemVenda> getItens() {
+        return itens;
     }
 
 
@@ -43,6 +52,27 @@ public class Venda {
 
     public void setTotalVenda(BigDecimal totalVenda) {
         this.totalVenda = totalVenda;
+    }
+
+    private BigDecimal creditoUsado;
+
+    public BigDecimal getCreditoUsado() {
+        return creditoUsado == null ? BigDecimal.ZERO : creditoUsado;
+    }
+
+    public void setCreditoUsado(BigDecimal creditoUsado) {
+        this.creditoUsado = creditoUsado;
+    }
+
+    @Enumerated(EnumType.STRING)
+    private FormaPagamento formaPagamento;
+
+    public FormaPagamento getFormaPagamento() {
+        return formaPagamento;
+    }
+
+    public void setFormaPagamento(FormaPagamento formaPagamento) {
+        this.formaPagamento = formaPagamento;
     }
 
     public LocalDateTime getData(){

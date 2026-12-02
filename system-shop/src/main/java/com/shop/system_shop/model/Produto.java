@@ -19,6 +19,85 @@ public class Produto {
 
     private Integer estoque;
 
+    @Enumerated(EnumType.STRING)
+    private OrigemProduto origem;
+
+    @ManyToOne
+    @JoinColumn(name = "consignante_id")
+    private Cliente consignante;
+
+    private BigDecimal valorRepasse;
+
+    @Version
+    @Column(nullable = false)
+    private long versao;
+
+    private String tamanho;
+
+    private String marca;
+
+    @Enumerated(EnumType.STRING)
+    private GeneroPeca genero;
+
+    @Enumerated(EnumType.STRING)
+    private EstadoPeca estado;
+
+    public String getTamanho() {
+        return tamanho;
+    }
+
+    public void setTamanho(String tamanho) {
+        this.tamanho = tamanho;
+    }
+
+    public String getMarca() {
+        return marca;
+    }
+
+    public void setMarca(String marca) {
+        this.marca = marca;
+    }
+
+    public GeneroPeca getGenero() {
+        return genero;
+    }
+
+    public void setGenero(GeneroPeca genero) {
+        this.genero = genero;
+    }
+
+    public EstadoPeca getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoPeca estado) {
+        this.estado = estado;
+    }
+
+    public OrigemProduto getOrigem() {
+        return origem == null ? OrigemProduto.PROPRIA : origem;
+    }
+
+    public void setOrigem(OrigemProduto origem) {
+        this.origem = origem;
+    }
+
+    public Cliente getConsignante() {
+        return consignante;
+    }
+
+    public void setConsignante(Cliente consignante) {
+        this.consignante = consignante;
+    }
+
+    public BigDecimal getValorRepasse() {
+        return valorRepasse;
+    }
+
+    public void setValorRepasse(BigDecimal valorRepasse) {
+        this.valorRepasse = valorRepasse;
+    }
+
 
     public Integer getEstoque() {
         return estoque;

@@ -1,0 +1,34 @@
+:root {
+  --papel: #faf6f8;
+  --folha: #ffffff;
+  --tinta: #333132;
+  --grafite-suave: #6b6568;
+  --linha: #e6dce1;
+  --rosa: #d4307f;
+  --rosa-forte: #a31f5f;
+  --rosa-vivo: #f0569f;
+  --rosa-claro: #fbdcea;
+  --alerta: #b3261e;
+
+  --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
+  --fonte-marca: 'Sacramento', cursive;
+  --fonte-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  --texto-1: 0.875rem;
+  --texto-2: 1rem;
+  --texto-3: 1.25rem;
+  --texto-4: 1.75rem;
+  --texto-5: 2.5rem;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+
+  --raio: 4px;
+  --largura-lateral: 220px;
+  --largura-cupom: 340px;
+  --dente-cupom: 8px;
+}
