@@ -2,7 +2,9 @@ package com.shop.system_shop.service;
 
 import com.shop.system_shop.dto.ItemVendaDTO;
 import com.shop.system_shop.dto.VendaDTO;
+import com.shop.system_shop.exception.ClienteNaoEncontradoException;
 import com.shop.system_shop.exception.EstoqueInsuficienteException;
+import com.shop.system_shop.exception.ProdutoNaoEncontradoException;
 import com.shop.system_shop.exception.VendaNaoEncontradaException;
 import com.shop.system_shop.model.ItemVenda;
 import com.shop.system_shop.model.Produto;
@@ -14,6 +16,7 @@ import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -46,10 +49,10 @@ public class VendaService {
 
     public Venda buscarVendaPorId(Long id){
         return vendaRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Venda não encontrada"));
+        .orElseThrow(() -> new VendaNaoEncontradaException(id));
     }
 
-
+    
    @Transactional
    public Venda criarVenda(VendaDTO dto){
 
@@ -57,7 +60,7 @@ public class VendaService {
     venda.setData(LocalDateTime.now());
 
     Cliente cliente = clienteRepository.findById(dto.getClienteId())
-            .orElseThrow(()-> new RuntimeException("Cliente não encontrado"));
+            .orElseThrow(()-> new ClienteNaoEncontradoException(dto.getClienteId()));
 
     venda.setCliente(cliente);
 
@@ -70,7 +73,7 @@ public class VendaService {
     for(ItemVendaDTO itemDTO : dto.getItens()){
 
         Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
-                .orElseThrow(() ->new RuntimeException("Produto não encontrado") );
+                .orElseThrow(() ->new ProdutoNaoEncontradoException(itemDTO.getProdutoId()) );
 
         if(produto.getEstoque() < itemDTO.getQuantidade()){
             throw new EstoqueInsuficienteException();

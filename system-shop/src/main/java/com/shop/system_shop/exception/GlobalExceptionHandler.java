@@ -1,5 +1,6 @@
 package com.shop.system_shop.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,5 +55,17 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleViolacaoIntegridade(
+            DataIntegrityViolationException ex){
+
+        ApiError error = new ApiError(
+                HttpStatus.CONFLICT.value(),
+                "Operação não permitida: o registro está vinculado a outros dados ou viola uma restrição de integridade."
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }

@@ -29,7 +29,7 @@ public class Venda {
         this.cliente = cliente;
     }
 
-    public Long getId(Long id) {
+    public Long getId() {
         return id;
     }
 
