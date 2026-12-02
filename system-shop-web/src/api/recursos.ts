@@ -15,7 +15,7 @@ export const excluirCliente = (id: number) => requisitar<void>('DELETE', `/clien
 
 export const listarProdutos = () => requisitar<Produto[]>('GET', '/produto')
 export const criarProduto = (dados: DadosProduto) => requisitar<Produto>('POST', '/produto', dados)
-export const atualizarProduto = (id: number, dados: DadosProduto) =>
+export const atualizarProduto = (id: number, dados: Omit<DadosProduto, 'estoque'>) =>
   requisitar<Produto>('PUT', `/produto/${id}`, dados)
 export const excluirProduto = (id: number) => requisitar<void>('DELETE', `/produto/${id}`)
 export const darEntradaEstoque = (id: number, quantidade: number) =>

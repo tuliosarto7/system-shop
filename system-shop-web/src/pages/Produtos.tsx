@@ -6,7 +6,7 @@ import {
   excluirProduto,
   listarProdutos,
 } from '../api/recursos'
-import type { DadosProduto, Produto } from '../api/tipos'
+import type { Produto } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
 import { Campo, FormularioModal } from '../components/FormularioModal'
@@ -17,12 +17,11 @@ type ModalAberto = { tipo: 'cadastro'; produto?: Produto } | { tipo: 'entrada'; 
 
 const ESTOQUE_BAIXO = 5
 
-function lerProduto(dados: FormData): DadosProduto {
+function lerProduto(dados: FormData) {
   return {
     nome: String(dados.get('nome')).trim(),
     descricao: String(dados.get('descricao')).trim(),
     preco: Number(dados.get('preco')),
-    estoque: Number(dados.get('estoque')),
   }
 }
 
@@ -116,7 +115,7 @@ export function Produtos() {
           aoSalvar={(dados) =>
             (modal.produto
               ? atualizarProduto(modal.produto.id, lerProduto(dados))
-              : criarProduto(lerProduto(dados))
+              : criarProduto({ ...lerProduto(dados), estoque: Number(dados.get('estoque')) })
             ).then(produtos.recarregar)
           }
         >
@@ -131,15 +130,7 @@ export function Produtos() {
             defaultValue={modal.produto?.preco}
             required
           />
-          <Campo
-            rotulo={modal.produto ? 'Estoque' : 'Estoque inicial'}
-            name="estoque"
-            type="number"
-            min="0"
-            step="1"
-            defaultValue={modal.produto?.estoque}
-            required
-          />
+          {!modal.produto && <Campo rotulo="Estoque inicial" name="estoque" type="number" min="0" step="1" required />}
         </FormularioModal>
       )}
 
