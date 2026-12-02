@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+.agents
+.reversa
+_reversa_*
+**/node_modules
+**/dist
+**/target
+system-shop/config
+**/.env*
