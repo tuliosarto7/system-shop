@@ -57,7 +57,6 @@ export function NovaVenda() {
         itens: linhas.map(({ produto, quantidade }) => ({
           produtoId: produto.id,
           quantidade,
-          preco_unitario: produto.preco,
         })),
       })
       setQuantidades(new Map())

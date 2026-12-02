@@ -78,7 +78,7 @@ export type NovaVenda = {
   clienteId: number
   creditoUsado: number
   formaPagamento: FormaPagamento | null
-  itens: { produtoId: number; quantidade: number; preco_unitario: number }[]
+  itens: { produtoId: number; quantidade: number }[]
 }
 
 export type Repasse = {
