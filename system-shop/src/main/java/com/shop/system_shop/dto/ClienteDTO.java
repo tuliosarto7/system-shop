@@ -12,7 +12,7 @@ public class ClienteDTO {
         return data_nasc;
     }
 
-    public String setData_nasc(String data_nasc){
+    public void setData_nasc(String data_nasc){
         this.data_nasc = data_nasc;
     }
 
