@@ -17,7 +17,15 @@ export type Produto = {
   origem: 'PROPRIA' | 'CONSIGNADA'
   consignante: Cliente | null
   valorRepasse: number | null
+  tamanho: string | null
+  marca: string | null
+  genero: GeneroPeca | null
+  estado: EstadoPeca | null
 }
+
+export type GeneroPeca = 'MENINA' | 'MENINO' | 'UNISSEX'
+
+export type EstadoPeca = 'NOVO_COM_ETIQUETA' | 'SEMINOVO' | 'USADO'
 
 export type DadosProduto = Omit<Produto, 'id' | 'consignante'> & { consignanteId: number | null }
 
@@ -50,6 +58,18 @@ export type Credito = {
   venceEm: string
   vencido: boolean
   usado: boolean
+}
+
+export type ResumoCaixa = {
+  data: string
+  quantidadeVendas: number
+  totalVendido: number
+  recebidoPorForma: Record<FormaPagamento, number>
+  creditoTrocaUsado: number
+  quantidadeTrocas: number
+  creditoConcedido: number
+  quantidadeRepassesPagos: number
+  repassesPagos: number
 }
 
 export type NovoCredito = { clienteId: number; valor: number; observacao: string }

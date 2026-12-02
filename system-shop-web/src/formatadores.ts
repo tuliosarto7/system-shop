@@ -1,4 +1,4 @@
-import type { FormaPagamento } from './api/tipos'
+import type { EstadoPeca, FormaPagamento, GeneroPeca, Produto } from './api/tipos'
 
 export const formasPagamento: Record<FormaPagamento, string> = {
   DINHEIRO: 'Dinheiro',
@@ -6,6 +6,28 @@ export const formasPagamento: Record<FormaPagamento, string> = {
   DEBITO: 'Cartão de débito',
   CREDITO: 'Cartão de crédito',
 }
+
+export const generosPeca: Record<GeneroPeca, string> = {
+  MENINA: 'Menina',
+  MENINO: 'Menino',
+  UNISSEX: 'Unissex',
+}
+
+export const estadosPeca: Record<EstadoPeca, string> = {
+  NOVO_COM_ETIQUETA: 'Novo com etiqueta',
+  SEMINOVO: 'Seminovo',
+  USADO: 'Usado',
+}
+
+export const descreverPeca = (produto: Produto) =>
+  [
+    produto.tamanho && `Tam. ${produto.tamanho}`,
+    produto.marca,
+    produto.genero && generosPeca[produto.genero],
+    produto.estado && estadosPeca[produto.estado],
+  ]
+    .filter(Boolean)
+    .join(', ')
 
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })

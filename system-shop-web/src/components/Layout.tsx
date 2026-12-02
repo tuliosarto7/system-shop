@@ -5,6 +5,7 @@ import { Marca } from './Marca'
 const destinos = [
   { para: '/vendas/nova', rotulo: 'Nova venda' },
   { para: '/vendas', rotulo: 'Vendas' },
+  { para: '/caixa', rotulo: 'Caixa' },
   { para: '/trocas', rotulo: 'Trocas' },
   { para: '/repasses', rotulo: 'Repasses' },
   { para: '/produtos', rotulo: 'Produtos' },

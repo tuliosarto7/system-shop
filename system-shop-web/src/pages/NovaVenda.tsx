@@ -5,7 +5,7 @@ import type { FormaPagamento, Venda } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
 import { Campo, CampoSelecao } from '../components/FormularioModal'
-import { formasPagamento, formatarMoeda } from '../formatadores'
+import { descreverPeca, formasPagamento, formatarMoeda } from '../formatadores'
 import { useAcao, useDados } from '../hooks/useDados'
 
 const arredondarCentavos = (valor: number) => Math.round(valor * 100) / 100
@@ -122,17 +122,24 @@ export function NovaVenda() {
               }
             >
               {(lista) => {
-                const encontrados = lista.filter((produto) => produto.nome.toLocaleLowerCase('pt-BR').includes(termo))
+                const encontrados = lista
+                  .filter((produto) =>
+                    [produto.nome, produto.id, produto.marca, produto.tamanho]
+                      .join(' ')
+                      .toLocaleLowerCase('pt-BR')
+                      .includes(termo),
+                  )
+                  .toSorted((a, b) => Number(String(b.id) === termo) - Number(String(a.id) === termo))
                 return (
                   <>
                     <Campo
-                      rotulo="Buscar produto pelo nome"
+                      rotulo="Buscar por nome, código, marca ou tamanho"
                       type="search"
                       value={busca}
                       onChange={(evento) => setBusca(evento.target.value)}
                     />
                     {encontrados.length === 0 ? (
-                      <p className="aviso">Nenhum produto com "{busca.trim()}". Tente outro nome.</p>
+                      <p className="aviso">Nenhum produto com "{busca.trim()}". Tente outra busca.</p>
                     ) : (
                       <ul className="prateleira">
                         {encontrados.map((produto) => {
@@ -141,6 +148,9 @@ export function NovaVenda() {
                             <li key={produto.id} className="prateleira-item">
                               <div className="prateleira-descricao">
                                 <strong>{produto.nome}</strong>
+                                <span className="texto-suave">
+                                  {[`Cód. ${produto.id}`, descreverPeca(produto)].filter(Boolean).join(', ')}
+                                </span>
                                 <span className={produto.estoque === 0 ? 'texto-alerta' : 'texto-suave'}>
                                   {produto.estoque === 0 ? 'Sem estoque' : `${produto.estoque} em estoque`}
                                 </span>

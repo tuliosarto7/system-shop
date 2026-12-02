@@ -8,6 +8,7 @@ import type {
   NovoCredito,
   Produto,
   Repasse,
+  ResumoCaixa,
   Venda,
 } from './tipos'
 
@@ -38,6 +39,8 @@ export const cancelarVenda = (id: number) => requisitar<void>('DELETE', `/venda/
 export const listarCreditos = () => requisitar<Credito[]>('GET', '/credito')
 export const lancarCredito = (credito: NovoCredito) => requisitar<Credito>('POST', '/credito', credito)
 export const excluirCredito = (id: number) => requisitar<void>('DELETE', `/credito/${id}`)
+
+export const buscarResumoCaixa = (data: string) => requisitar<ResumoCaixa>('GET', `/caixa?data=${data}`)
 
 export const listarRepasses = () => requisitar<Repasse[]>('GET', '/repasse')
 export const pagarRepasse = (id: number) => requisitar<Repasse>('PUT', `/repasse/${id}/pagar`)

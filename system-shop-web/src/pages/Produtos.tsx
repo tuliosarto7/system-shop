@@ -8,11 +8,11 @@ import {
   listarClientes,
   listarProdutos,
 } from '../api/recursos'
-import type { DadosProduto, Produto } from '../api/tipos'
+import type { DadosProduto, EstadoPeca, GeneroPeca, Produto } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
 import { Campo, CampoSelecao, FormularioModal } from '../components/FormularioModal'
-import { formatarMoeda } from '../formatadores'
+import { descreverPeca, estadosPeca, formatarMoeda, generosPeca } from '../formatadores'
 import { useAcao, useDados } from '../hooks/useDados'
 
 type ModalAberto = { tipo: 'cadastro'; produto?: Produto } | { tipo: 'entrada'; produto: Produto }
@@ -25,6 +25,10 @@ function lerProduto(dados: FormData): Omit<DadosProduto, 'estoque'> {
     nome: String(dados.get('nome')).trim(),
     descricao: String(dados.get('descricao')).trim(),
     preco: Number(dados.get('preco')),
+    tamanho: String(dados.get('tamanho')).trim() || null,
+    marca: String(dados.get('marca')).trim() || null,
+    genero: (dados.get('genero') as GeneroPeca) || null,
+    estado: (dados.get('estado') as EstadoPeca) || null,
     origem: consignado ? 'CONSIGNADA' : 'PROPRIA',
     consignanteId: consignado ? Number(dados.get('consignanteId')) || null : null,
     valorRepasse: consignado ? Number(dados.get('valorRepasse')) : null,
@@ -83,6 +87,24 @@ function CamposProduto({ produto }: { produto?: Produto }) {
     <>
       <Campo rotulo="Nome" name="nome" defaultValue={produto?.nome} required autoFocus />
       <Campo rotulo="Descrição" name="descricao" defaultValue={produto?.descricao} required />
+      <Campo rotulo="Tamanho" name="tamanho" defaultValue={produto?.tamanho ?? ''} placeholder="Ex.: RN, 6-9m, 4, 27" />
+      <Campo rotulo="Marca" name="marca" defaultValue={produto?.marca ?? ''} />
+      <CampoSelecao rotulo="Gênero" name="genero" defaultValue={produto?.genero ?? ''}>
+        <option value="">Não informado</option>
+        {Object.entries(generosPeca).map(([valor, rotulo]) => (
+          <option key={valor} value={valor}>
+            {rotulo}
+          </option>
+        ))}
+      </CampoSelecao>
+      <CampoSelecao rotulo="Estado" name="estado" defaultValue={produto?.estado ?? ''}>
+        <option value="">Não informado</option>
+        {Object.entries(estadosPeca).map(([valor, rotulo]) => (
+          <option key={valor} value={valor}>
+            {rotulo}
+          </option>
+        ))}
+      </CampoSelecao>
       <Campo
         rotulo="Preço (R$)"
         name="preco"
@@ -150,8 +172,11 @@ export function Produtos() {
             <table className="tabela">
               <thead>
                 <tr>
+                  <th scope="col" className="numero">
+                    Cód.
+                  </th>
                   <th scope="col">Nome</th>
-                  <th scope="col">Descrição</th>
+                  <th scope="col">Detalhes</th>
                   <th scope="col">Origem</th>
                   <th scope="col" className="numero">
                     Preço
@@ -165,8 +190,14 @@ export function Produtos() {
               <tbody>
                 {itens.map((produto) => (
                   <tr key={produto.id}>
+                    <td className="numero">{produto.id}</td>
                     <th scope="row">{produto.nome}</th>
-                    <td>{produto.descricao}</td>
+                    <td>
+                      <div className="empilhado">
+                        {produto.descricao}
+                        <span className="texto-suave">{descreverPeca(produto)}</span>
+                      </div>
+                    </td>
                     <td>
                       {produto.consignante
                         ? `Consignado de ${produto.consignante.nome}, repasse ${formatarMoeda(produto.valorRepasse ?? 0)}`
