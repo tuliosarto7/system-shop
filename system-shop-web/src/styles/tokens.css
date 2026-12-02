@@ -1,0 +1,31 @@
+:root {
+  --papel: #f6f7fa;
+  --folha: #ffffff;
+  --tinta: #1b2a6b;
+  --grafite: #23262f;
+  --grafite-suave: #5b6170;
+  --linha: #d5d9e2;
+  --etiqueta: #ffd23f;
+  --alerta: #b3261e;
+
+  --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
+  --fonte-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  --texto-1: 0.875rem;
+  --texto-2: 1rem;
+  --texto-3: 1.25rem;
+  --texto-4: 1.75rem;
+  --texto-5: 2.5rem;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+
+  --raio: 4px;
+  --largura-lateral: 220px;
+  --largura-cupom: 340px;
+  --dente-cupom: 8px;
+}
