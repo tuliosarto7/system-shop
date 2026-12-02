@@ -4,6 +4,7 @@ import { definirToken } from '../auth/sessao'
 const destinos = [
   { para: '/vendas/nova', rotulo: 'Nova venda' },
   { para: '/vendas', rotulo: 'Vendas' },
+  { para: '/repasses', rotulo: 'Repasses' },
   { para: '/produtos', rotulo: 'Produtos' },
   { para: '/clientes', rotulo: 'Clientes' },
 ]

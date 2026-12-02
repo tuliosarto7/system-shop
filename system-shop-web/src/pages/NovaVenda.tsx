@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { criarVenda, listarClientes, listarProdutos } from '../api/recursos'
+import type { Venda } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
-import { Campo } from '../components/FormularioModal'
+import { Campo, CampoSelecao } from '../components/FormularioModal'
 import { formatarMoeda } from '../formatadores'
 import { useAcao, useDados } from '../hooks/useDados'
 
@@ -13,7 +14,7 @@ export function NovaVenda() {
   const [clienteId, setClienteId] = useState('')
   const [busca, setBusca] = useState('')
   const [quantidades, setQuantidades] = useState(new Map<number, number>())
-  const [totalRegistrado, setTotalRegistrado] = useState<number | null>(null)
+  const [vendaRegistrada, setVendaRegistrada] = useState<Venda | null>(null)
   const acao = useAcao()
 
   const linhas = [...quantidades].flatMap(([produtoId, pedida]) => {
@@ -26,7 +27,7 @@ export function NovaVenda() {
     linhas.find((linha) => linha.produto.id === produtoId)?.quantidade ?? 0
 
   function definirQuantidade(produtoId: number, quantidade: number) {
-    setTotalRegistrado(null)
+    setVendaRegistrada(null)
     setQuantidades((atuais) => {
       const novas = new Map(atuais)
       if (quantidade > 0) novas.set(produtoId, quantidade)
@@ -47,7 +48,7 @@ export function NovaVenda() {
       })
       setQuantidades(new Map())
       setClienteId('')
-      setTotalRegistrado(venda.totalVenda)
+      setVendaRegistrada(venda)
     })
     produtos.recarregar()
   }
@@ -75,17 +76,18 @@ export function NovaVenda() {
               }
             >
               {(lista) => (
-                <div className="campo">
-                  <label htmlFor="cliente">Quem está comprando</label>
-                  <select id="cliente" value={clienteId} onChange={(evento) => setClienteId(evento.target.value)}>
-                    <option value="">Selecione o cliente</option>
-                    {lista.map((cliente) => (
-                      <option key={cliente.id} value={cliente.id}>
-                        {cliente.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <CampoSelecao
+                  rotulo="Quem está comprando"
+                  value={clienteId}
+                  onChange={(evento) => setClienteId(evento.target.value)}
+                >
+                  <option value="">Selecione o cliente</option>
+                  {lista.map((cliente) => (
+                    <option key={cliente.id} value={cliente.id}>
+                      {cliente.nome}
+                    </option>
+                  ))}
+                </CampoSelecao>
               )}
             </EstadoLista>
           </section>
@@ -125,6 +127,9 @@ export function NovaVenda() {
                                 <span className={produto.estoque === 0 ? 'texto-alerta' : 'texto-suave'}>
                                   {produto.estoque === 0 ? 'Sem estoque' : `${produto.estoque} em estoque`}
                                 </span>
+                                {produto.consignante && (
+                                  <span className="texto-suave">Consignado de {produto.consignante.nome}</span>
+                                )}
                               </div>
                               <span className="etiqueta">{formatarMoeda(produto.preco)}</span>
                               <button
@@ -154,9 +159,14 @@ export function NovaVenda() {
               Cupom
             </h2>
 
-            {totalRegistrado !== null && (
+            {vendaRegistrada && (
               <p className="aviso aviso-sucesso" role="status">
-                Venda registrada. Total: <strong>{formatarMoeda(totalRegistrado)}</strong>
+                Venda registrada. Total: <strong>{formatarMoeda(vendaRegistrada.totalVenda)}</strong>
+                {vendaRegistrada.itens.some((item) => item.produto.consignante) && (
+                  <>
+                    . Há repasse a pagar em <Link to="/repasses">Repasses</Link>.
+                  </>
+                )}
               </p>
             )}
 

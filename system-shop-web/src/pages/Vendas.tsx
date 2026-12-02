@@ -44,6 +44,7 @@ export function Vendas() {
                   </th>
                   <th scope="col">Data e hora</th>
                   <th scope="col">Cliente</th>
+                  <th scope="col">Itens</th>
                   <th scope="col" className="numero">
                     Total
                   </th>
@@ -60,6 +61,7 @@ export function Vendas() {
                       </th>
                       <td>{formatarDataHora(venda.data)}</td>
                       <td>{venda.cliente.nome}</td>
+                      <td>{venda.itens.map((item) => `${item.quantidade}× ${item.produto.nome}`).join(', ')}</td>
                       <td className="numero">
                         <span className="etiqueta">{formatarMoeda(venda.totalVenda)}</span>
                       </td>

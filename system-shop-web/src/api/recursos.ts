@@ -1,5 +1,5 @@
 import { ErroApi, requisitar } from './http'
-import type { Cliente, DadosCliente, DadosProduto, NovaVenda, Produto, Venda } from './tipos'
+import type { Cliente, DadosCliente, DadosProduto, NovaVenda, Produto, Repasse, Venda } from './tipos'
 
 export const entrar = (email: string, senha: string) =>
   requisitar<{ token: string }>('POST', '/auth/login', { email, senha }).catch((motivo: unknown) => {
@@ -24,3 +24,8 @@ export const darEntradaEstoque = (id: number, quantidade: number) =>
 export const listarVendas = () => requisitar<Venda[]>('GET', '/venda')
 export const criarVenda = (venda: NovaVenda) => requisitar<Venda>('POST', '/venda', venda)
 export const cancelarVenda = (id: number) => requisitar<void>('DELETE', `/venda/${id}`)
+
+export const listarRepasses = () => requisitar<Repasse[]>('GET', '/repasse')
+export const pagarRepasse = (id: number) => requisitar<Repasse>('PUT', `/repasse/${id}/pagar`)
+export const desfazerPagamentoRepasse = (id: number) =>
+  requisitar<Repasse>('PUT', `/repasse/${id}/desfazer-pagamento`)

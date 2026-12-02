@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import type { InputHTMLAttributes, ReactNode, SyntheticEvent } from 'react'
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, SyntheticEvent } from 'react'
 import { useAcao } from '../hooks/useDados'
 import { AvisoErro } from './AvisoErro'
 
@@ -53,6 +53,16 @@ export function Campo({ rotulo, ...atributos }: { rotulo: string } & InputHTMLAt
     <div className="campo">
       <label htmlFor={id}>{rotulo}</label>
       <input id={id} {...atributos} />
+    </div>
+  )
+}
+
+export function CampoSelecao({ rotulo, ...atributos }: { rotulo: string } & SelectHTMLAttributes<HTMLSelectElement>) {
+  const id = useId()
+  return (
+    <div className="campo">
+      <label htmlFor={id}>{rotulo}</label>
+      <select id={id} {...atributos} />
     </div>
   )
 }

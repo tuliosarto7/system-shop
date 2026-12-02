@@ -1,15 +1,17 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   atualizarProduto,
   criarProduto,
   darEntradaEstoque,
   excluirProduto,
+  listarClientes,
   listarProdutos,
 } from '../api/recursos'
-import type { Produto } from '../api/tipos'
+import type { DadosProduto, Produto } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
-import { Campo, FormularioModal } from '../components/FormularioModal'
+import { Campo, CampoSelecao, FormularioModal } from '../components/FormularioModal'
 import { formatarMoeda } from '../formatadores'
 import { useAcao, useDados } from '../hooks/useDados'
 
@@ -17,17 +19,101 @@ type ModalAberto = { tipo: 'cadastro'; produto?: Produto } | { tipo: 'entrada'; 
 
 const ESTOQUE_BAIXO = 5
 
-function lerProduto(dados: FormData) {
+function lerProduto(dados: FormData): Omit<DadosProduto, 'estoque'> {
+  const consignado = dados.get('origem') === 'CONSIGNADA'
   return {
     nome: String(dados.get('nome')).trim(),
     descricao: String(dados.get('descricao')).trim(),
     preco: Number(dados.get('preco')),
+    origem: consignado ? 'CONSIGNADA' : 'PROPRIA',
+    consignanteId: consignado ? Number(dados.get('consignanteId')) || null : null,
+    valorRepasse: consignado ? Number(dados.get('valorRepasse')) : null,
   }
 }
 
-function Estoque({ quantidade }: { quantidade: number }) {
+function CamposConsignacao({ produto, preco }: { produto?: Produto; preco: string }) {
+  const clientes = useDados(listarClientes)
+
+  return (
+    <>
+      <EstadoLista
+        recurso={clientes}
+        vazio={
+          <p>
+            Nenhum cliente cadastrado. Cadastre a dona da peça em <Link to="/clientes">Clientes</Link> antes de salvar
+            um produto consignado.
+          </p>
+        }
+      >
+        {(lista) => (
+          <CampoSelecao
+            rotulo="Dona da peça"
+            name="consignanteId"
+            defaultValue={produto?.consignante?.id ?? ''}
+            required
+          >
+            <option value="">Selecione a dona da peça</option>
+            {lista.map((cliente) => (
+              <option key={cliente.id} value={cliente.id}>
+                {cliente.nome}
+              </option>
+            ))}
+          </CampoSelecao>
+        )}
+      </EstadoLista>
+      <Campo
+        rotulo="Repasse (R$)"
+        name="valorRepasse"
+        type="number"
+        min="0.01"
+        max={preco || undefined}
+        step="0.01"
+        defaultValue={produto?.valorRepasse ?? undefined}
+        required
+      />
+    </>
+  )
+}
+
+function CamposProduto({ produto }: { produto?: Produto }) {
+  const [consignado, setConsignado] = useState(Boolean(produto?.consignante))
+  const [preco, setPreco] = useState(String(produto?.preco ?? ''))
+
+  return (
+    <>
+      <Campo rotulo="Nome" name="nome" defaultValue={produto?.nome} required autoFocus />
+      <Campo rotulo="Descrição" name="descricao" defaultValue={produto?.descricao} required />
+      <Campo
+        rotulo="Preço (R$)"
+        name="preco"
+        type="number"
+        min="0"
+        step="0.01"
+        value={preco}
+        onChange={(evento) => setPreco(evento.target.value)}
+        required
+      />
+      <CampoSelecao
+        rotulo="Origem"
+        name="origem"
+        defaultValue={consignado ? 'CONSIGNADA' : 'PROPRIA'}
+        onChange={(evento) => setConsignado(evento.target.value === 'CONSIGNADA')}
+      >
+        <option value="PROPRIA">Da loja</option>
+        <option value="CONSIGNADA">Consignado</option>
+      </CampoSelecao>
+      {consignado && <CamposConsignacao produto={produto} preco={preco} />}
+      {!produto && !consignado && (
+        <Campo rotulo="Estoque inicial" name="estoque" type="number" min="0" step="1" required />
+      )}
+    </>
+  )
+}
+
+function Estoque({ produto }: { produto: Produto }) {
+  const quantidade = produto.estoque
   if (quantidade === 0) return <span className="selo selo-alerta">Zerado</span>
-  if (quantidade <= ESTOQUE_BAIXO)
+  if (quantidade <= ESTOQUE_BAIXO && !produto.consignante)
     return (
       <>
         <span className="selo">Baixo</span> {quantidade}
@@ -66,6 +152,7 @@ export function Produtos() {
                 <tr>
                   <th scope="col">Nome</th>
                   <th scope="col">Descrição</th>
+                  <th scope="col">Origem</th>
                   <th scope="col" className="numero">
                     Preço
                   </th>
@@ -80,17 +167,28 @@ export function Produtos() {
                   <tr key={produto.id}>
                     <th scope="row">{produto.nome}</th>
                     <td>{produto.descricao}</td>
+                    <td>
+                      {produto.consignante
+                        ? `Consignado de ${produto.consignante.nome}, repasse ${formatarMoeda(produto.valorRepasse ?? 0)}`
+                        : 'Da loja'}
+                    </td>
                     <td className="numero">
                       <span className="etiqueta">{formatarMoeda(produto.preco)}</span>
                     </td>
                     <td className="numero">
-                      <Estoque quantidade={produto.estoque} />
+                      <Estoque produto={produto} />
                     </td>
                     <td>
                       <div className="acoes">
-                        <button type="button" className="botao" onClick={() => setModal({ tipo: 'entrada', produto })}>
-                          Entrada de estoque
-                        </button>
+                        {!produto.consignante && (
+                          <button
+                            type="button"
+                            className="botao"
+                            onClick={() => setModal({ tipo: 'entrada', produto })}
+                          >
+                            Entrada de estoque
+                          </button>
+                        )}
                         <button type="button" className="botao" onClick={() => setModal({ tipo: 'cadastro', produto })}>
                           Editar
                         </button>
@@ -112,25 +210,15 @@ export function Produtos() {
           titulo={modal.produto ? 'Editar produto' : 'Novo produto'}
           rotuloSalvar="Salvar produto"
           aoFechar={fecharModal}
-          aoSalvar={(dados) =>
-            (modal.produto
-              ? atualizarProduto(modal.produto.id, lerProduto(dados))
-              : criarProduto({ ...lerProduto(dados), estoque: Number(dados.get('estoque')) })
+          aoSalvar={(dados) => {
+            const produto = lerProduto(dados)
+            const estoque = produto.origem === 'CONSIGNADA' ? 1 : Number(dados.get('estoque'))
+            return (
+              modal.produto ? atualizarProduto(modal.produto.id, produto) : criarProduto({ ...produto, estoque })
             ).then(produtos.recarregar)
-          }
+          }}
         >
-          <Campo rotulo="Nome" name="nome" defaultValue={modal.produto?.nome} required autoFocus />
-          <Campo rotulo="Descrição" name="descricao" defaultValue={modal.produto?.descricao} required />
-          <Campo
-            rotulo="Preço (R$)"
-            name="preco"
-            type="number"
-            min="0"
-            step="0.01"
-            defaultValue={modal.produto?.preco}
-            required
-          />
-          {!modal.produto && <Campo rotulo="Estoque inicial" name="estoque" type="number" min="0" step="1" required />}
+          <CamposProduto produto={modal.produto} />
         </FormularioModal>
       )}
 

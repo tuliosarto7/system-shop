@@ -260,6 +260,25 @@ a {
   clip-path: polygon(var(--espaco-2) 0, 100% 0, 100% 100%, var(--espaco-2) 100%, 0 50%);
 }
 
+.etiqueta-destaque {
+  font-size: var(--texto-3);
+}
+
+.total-pendente {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-weight: 700;
+}
+
+.empilhado {
+  display: grid;
+}
+
+.empilhado .texto-suave {
+  font-weight: 400;
+}
+
 .selo {
   display: inline-block;
   padding: 0 var(--espaco-2);
