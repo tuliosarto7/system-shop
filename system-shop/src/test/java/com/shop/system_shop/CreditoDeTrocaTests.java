@@ -1,23 +1,21 @@
 package com.shop.system_shop;
 
+import static com.shop.system_shop.VendaDeTeste.assertValor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.shop.system_shop.dto.CreditoDTO;
 import com.shop.system_shop.dto.CreditoResponse;
-import com.shop.system_shop.dto.ItemVendaDTO;
 import com.shop.system_shop.dto.VendaDTO;
 import com.shop.system_shop.exception.RegraDeNegocioException;
 import com.shop.system_shop.model.Cliente;
@@ -149,17 +147,7 @@ class CreditoDeTrocaTests {
     }
 
     private VendaDTO venda(String creditoUsado, FormaPagamento formaPagamento) {
-        ItemVendaDTO item = new ItemVendaDTO();
-        item.setProdutoId(produto.getId());
-        item.setQuantidade(1);
-        item.setPreco_unitario(produto.getPreco());
-
-        VendaDTO dto = new VendaDTO();
-        ReflectionTestUtils.setField(dto, "clienteId", cliente.getId());
-        ReflectionTestUtils.setField(dto, "itens", List.of(item));
-        ReflectionTestUtils.setField(dto, "creditoUsado", new BigDecimal(creditoUsado));
-        ReflectionTestUtils.setField(dto, "formaPagamento", formaPagamento);
-        return dto;
+        return VendaDeTeste.dto(cliente, produto, creditoUsado, formaPagamento);
     }
 
     private BigDecimal saldoDoCliente() {
@@ -167,9 +155,5 @@ class CreditoDeTrocaTests {
                 .filter(credito -> credito.cliente().getId().equals(cliente.getId()))
                 .map(CreditoResponse::saldo)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private static void assertValor(String esperado, BigDecimal obtido) {
-        assertEquals(0, new BigDecimal(esperado).compareTo(obtido), "esperado " + esperado + ", obtido " + obtido);
     }
 }

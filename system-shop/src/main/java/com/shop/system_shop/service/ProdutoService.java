@@ -44,13 +44,21 @@ public class ProdutoService {
     public Produto criarProduto(ProdutoDTO dto){
 
         Produto produto = new Produto();
-        produto.setNome(dto.getNome());
-        produto.setDescricao(dto.getDescricao());
-        produto.setPreco(dto.getPreco());
-        aplicarOrigem(produto, dto);
+        aplicarDados(produto, dto);
         produto.setEstoque(produto.getOrigem() == OrigemProduto.CONSIGNADA ? 1 : dto.getEstoque());
 
         return produtoRepository.save(produto);
+    }
+
+    private void aplicarDados(Produto produto, ProdutoDTO dto) {
+        produto.setNome(dto.getNome());
+        produto.setDescricao(dto.getDescricao());
+        produto.setPreco(dto.getPreco());
+        produto.setTamanho(dto.getTamanho());
+        produto.setMarca(dto.getMarca());
+        produto.setGenero(dto.getGenero());
+        produto.setEstado(dto.getEstado());
+        aplicarOrigem(produto, dto);
     }
 
     private void aplicarOrigem(Produto produto, ProdutoDTO dto) {
@@ -83,10 +91,7 @@ public class ProdutoService {
 
         Produto produto = buscarPorId(id);
 
-        produto.setNome(dto.getNome());
-        produto.setDescricao(dto.getDescricao());
-        produto.setPreco(dto.getPreco());
-        aplicarOrigem(produto, dto);
+        aplicarDados(produto, dto);
 
         if (produto.getOrigem() == OrigemProduto.CONSIGNADA && produto.getEstoque() > 1) {
             throw new RegraDeNegocioException("Produto consignado tem estoque único: este produto tem mais de 1 unidade em estoque");
