@@ -1,3 +1,12 @@
+import type { FormaPagamento } from './api/tipos'
+
+export const formasPagamento: Record<FormaPagamento, string> = {
+  DINHEIRO: 'Dinheiro',
+  PIX: 'Pix',
+  DEBITO: 'Cartão de débito',
+  CREDITO: 'Cartão de crédito',
+}
+
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const data = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' })

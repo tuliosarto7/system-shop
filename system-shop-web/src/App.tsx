@@ -5,6 +5,7 @@ import { Login } from './pages/Login'
 import { NovaVenda } from './pages/NovaVenda'
 import { Produtos } from './pages/Produtos'
 import { Repasses } from './pages/Repasses'
+import { Trocas } from './pages/Trocas'
 import { Vendas } from './pages/Vendas'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
         <Route element={<RotaProtegida />}>
           <Route path="/vendas/nova" element={<NovaVenda />} />
           <Route path="/vendas" element={<Vendas />} />
+          <Route path="/trocas" element={<Trocas />} />
           <Route path="/repasses" element={<Repasses />} />
           <Route path="/produtos" element={<Produtos />} />
           <Route path="/clientes" element={<Clientes />} />

@@ -3,7 +3,7 @@ import { cancelarVenda, listarVendas } from '../api/recursos'
 import type { Venda } from '../api/tipos'
 import { AvisoErro } from '../components/AvisoErro'
 import { EstadoLista } from '../components/EstadoLista'
-import { formatarDataHora, formatarMoeda } from '../formatadores'
+import { formasPagamento, formatarDataHora, formatarMoeda } from '../formatadores'
 import { useAcao, useDados } from '../hooks/useDados'
 
 export function Vendas() {
@@ -11,7 +11,8 @@ export function Vendas() {
   const acao = useAcao()
 
   function cancelar(venda: Venda) {
-    if (window.confirm(`Cancelar a venda nº ${venda.id}? Os itens voltam para o estoque.`))
+    const devolucao = venda.creditoUsado > 0 ? ' e o crédito de troca volta para a cliente' : ''
+    if (window.confirm(`Cancelar a venda nº ${venda.id}? Os itens voltam para o estoque${devolucao}.`))
       acao.executar(() => cancelarVenda(venda.id).then(vendas.recarregar))
   }
 
@@ -48,6 +49,7 @@ export function Vendas() {
                   <th scope="col" className="numero">
                     Total
                   </th>
+                  <th scope="col">Pagamento</th>
                   <th scope="col">Ações</th>
                 </tr>
               </thead>
@@ -64,6 +66,14 @@ export function Vendas() {
                       <td>{venda.itens.map((item) => `${item.quantidade}× ${item.produto.nome}`).join(', ')}</td>
                       <td className="numero">
                         <span className="etiqueta">{formatarMoeda(venda.totalVenda)}</span>
+                      </td>
+                      <td>
+                        <div className="empilhado">
+                          {venda.formaPagamento && formasPagamento[venda.formaPagamento]}
+                          {venda.creditoUsado > 0 && (
+                            <span className="texto-suave">{formatarMoeda(venda.creditoUsado)} em crédito de troca</span>
+                          )}
+                        </div>
                       </td>
                       <td>
                         <div className="acoes">

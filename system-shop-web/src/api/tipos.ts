@@ -33,11 +33,31 @@ export type Venda = {
   data: string
   cliente: Cliente
   totalVenda: number
+  creditoUsado: number
+  formaPagamento: FormaPagamento | null
   itens: ItemVenda[]
 }
 
+export type FormaPagamento = 'DINHEIRO' | 'PIX' | 'DEBITO' | 'CREDITO'
+
+export type Credito = {
+  id: number
+  cliente: Cliente
+  valor: number
+  saldo: number
+  observacao: string
+  criadoEm: string
+  venceEm: string
+  vencido: boolean
+  usado: boolean
+}
+
+export type NovoCredito = { clienteId: number; valor: number; observacao: string }
+
 export type NovaVenda = {
   clienteId: number
+  creditoUsado: number
+  formaPagamento: FormaPagamento | null
   itens: { produtoId: number; quantidade: number; preco_unitario: number }[]
 }
 

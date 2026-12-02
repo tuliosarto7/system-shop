@@ -464,6 +464,19 @@ a {
   font-weight: 700;
 }
 
+.cupom-credito {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+}
+
+.cupom-opcao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  font-weight: 700;
+}
+
 .cupom-total-valor {
   font-family: var(--fonte-titulo);
   font-size: var(--texto-5);
