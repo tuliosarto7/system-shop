@@ -119,7 +119,6 @@ a {
 .conteudo {
   flex: 1;
   min-width: 0;
-  max-width: 1120px;
   padding: var(--espaco-6);
 }
 
