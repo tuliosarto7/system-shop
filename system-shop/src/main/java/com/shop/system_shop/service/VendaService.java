@@ -34,6 +34,7 @@ public class VendaService {
     private final ItemVendaRepository itemVendaRepository;
     private final ClienteRepository clienteRepository;
     private final RepasseRepository repasseRepository;
+    private final CreditoService creditoService;
 
 
     public VendaService(
@@ -41,8 +42,10 @@ public class VendaService {
             VendaRepository vendaRepository,
             ItemVendaRepository itemVendaRepository,
             ClienteRepository clienteRepository,
-            RepasseRepository repasseRepository
+            RepasseRepository repasseRepository,
+            CreditoService creditoService
     ){
+        this.creditoService = creditoService;
         this.produtoRepository = produtoRepository;
         this.vendaRepository = vendaRepository;
         this.itemVendaRepository = itemVendaRepository;
@@ -121,7 +124,25 @@ public class VendaService {
         }
     }
 
+    BigDecimal creditoUsado = dto.getCreditoUsado() == null ? BigDecimal.ZERO : dto.getCreditoUsado();
+
+    if(creditoUsado.signum() < 0 || creditoUsado.compareTo(total) > 0){
+        throw new RegraDeNegocioException("O crédito usado deve ficar entre zero e o total da venda");
+    }
+
+    boolean restaPagar = total.compareTo(creditoUsado) > 0;
+
+    if(restaPagar && dto.getFormaPagamento() == null){
+        throw new RegraDeNegocioException("Informe a forma de pagamento");
+    }
+
+    if(creditoUsado.signum() > 0){
+        creditoService.consumir(venda, creditoUsado);
+    }
+
     venda.setTotalVenda(total);
+    venda.setCreditoUsado(creditoUsado);
+    venda.setFormaPagamento(restaPagar ? dto.getFormaPagamento() : null);
 
     return vendaRepository.save(venda);
     }
@@ -138,6 +159,10 @@ public class VendaService {
     }
 
     repasseRepository.deleteAll(repasses);
+
+    if(venda.getCreditoUsado().signum() > 0){
+        creditoService.devolver(id);
+    }
 
     List<ItemVenda> itens = itemVendaRepository.findByVendaId(id);
 

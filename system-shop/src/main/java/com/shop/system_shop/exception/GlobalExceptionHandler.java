@@ -61,6 +61,11 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ApiError(status.value(), mensagem), status);
     }
 
+    @ExceptionHandler(CreditoNaoEncontradoException.class)
+    public ResponseEntity<ApiError> handleCreditoNaoEncontrado(CreditoNaoEncontradoException ex){
+        return responder(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
     @ExceptionHandler(RepasseNaoEncontradoException.class)
     public ResponseEntity<ApiError> handleRepasseNaoEncontrado(RepasseNaoEncontradoException ex){
         return responder(HttpStatus.NOT_FOUND, ex.getMessage());

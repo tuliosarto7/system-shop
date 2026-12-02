@@ -54,6 +54,27 @@ public class Venda {
         this.totalVenda = totalVenda;
     }
 
+    private BigDecimal creditoUsado;
+
+    public BigDecimal getCreditoUsado() {
+        return creditoUsado == null ? BigDecimal.ZERO : creditoUsado;
+    }
+
+    public void setCreditoUsado(BigDecimal creditoUsado) {
+        this.creditoUsado = creditoUsado;
+    }
+
+    @Enumerated(EnumType.STRING)
+    private FormaPagamento formaPagamento;
+
+    public FormaPagamento getFormaPagamento() {
+        return formaPagamento;
+    }
+
+    public void setFormaPagamento(FormaPagamento formaPagamento) {
+        this.formaPagamento = formaPagamento;
+    }
+
     public LocalDateTime getData(){
         return data;
     }
