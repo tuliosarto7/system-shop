@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { definirToken } from '../auth/sessao'
+import { Marca } from './Marca'
 
 const destinos = [
   { para: '/vendas/nova', rotulo: 'Nova venda' },
@@ -14,7 +15,7 @@ export function Layout() {
   return (
     <div className="casca">
       <header className="lateral">
-        <p className="marca">Sistema da Loja</p>
+        <Marca />
         <nav className="navegacao" aria-label="Principal">
           {destinos.map(({ para, rotulo }) => (
             <NavLink key={para} to={para} end className="navegacao-link">

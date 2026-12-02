@@ -1,14 +1,17 @@
 :root {
-  --papel: #f6f7fa;
+  --papel: #faf6f8;
   --folha: #ffffff;
-  --tinta: #1b2a6b;
-  --grafite: #23262f;
-  --grafite-suave: #5b6170;
-  --linha: #d5d9e2;
-  --etiqueta: #ffd23f;
+  --tinta: #333132;
+  --grafite-suave: #6b6568;
+  --linha: #e6dce1;
+  --rosa: #d4307f;
+  --rosa-forte: #a31f5f;
+  --rosa-vivo: #f0569f;
+  --rosa-claro: #fbdcea;
   --alerta: #b3261e;
 
   --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
+  --fonte-marca: 'Sacramento', cursive;
   --fonte-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
 
   --texto-1: 0.875rem;

@@ -4,6 +4,7 @@ import { entrar } from '../api/recursos'
 import { definirToken, obterAvisoDaSessao, useToken } from '../auth/sessao'
 import { AvisoErro } from '../components/AvisoErro'
 import { Campo } from '../components/FormularioModal'
+import { Marca } from '../components/Marca'
 import { useAcao } from '../hooks/useDados'
 
 export function Login() {
@@ -24,7 +25,7 @@ export function Login() {
   return (
     <div className="casca">
       <header className="lateral">
-        <p className="marca">Sistema da Loja</p>
+        <Marca />
       </header>
       <main className="conteudo">
         <form className="login" onSubmit={enviar}>
